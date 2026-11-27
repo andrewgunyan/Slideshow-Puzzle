@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Vault</title>
+<style>
+  :root{--navy:#102A43;--teal:#0096A0;--gray:#46505A;--light:#EEF3F8;--bg:#ffffff;--card:#EEF3F8;--ok:#2E9E5B;--bad:#D1453B;--line:#d6dee6}
+  @media (prefers-color-scheme: dark){
+    :root{--navy:#E7EEF5;--teal:#38C3CD;--gray:#B6C2CE;--light:#17222E;--bg:#0E151C;--card:#17222E;--line:#2A3846}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--gray);font:16px/1.5 Arial,Helvetica,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+  h1{color:var(--navy);font-size:34px;margin:8px 0 4px}
+  .sub{color:var(--teal);font-size:18px;margin:0 0 6px}
+  .bar{height:4px;width:80px;background:var(--teal);border-radius:2px;margin:12px 0 20px}
+  .lock{background:var(--card);border-radius:12px;padding:16px 18px;margin:16px 0;border-left:8px solid var(--c)}
+  .lock h2{margin:0 0 4px;font-size:20px;color:var(--navy);display:flex;align-items:center;gap:10px}
+  .lock.done{outline:2px solid var(--ok)}
+  .pc{width:22px;height:22px;display:inline-block;flex:none}
+  .row{display:flex;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+  input{flex:1 1 200px;min-width:0;padding:10px 12px;font-size:17px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--navy)}
+  input:focus{outline:none;border-color:var(--teal)}
+  button{padding:10px 16px;font-size:15px;border:0;border-radius:8px;background:var(--teal);color:#fff;cursor:pointer;font-weight:bold}
+  button.ghost{background:transparent;color:var(--teal);border:2px solid var(--teal)}
+  button:disabled{opacity:.5;cursor:default}
+  .msg{min-height:1.4em;font-size:14px;margin:2px 0}
+  .ok{color:var(--ok);font-weight:bold}.no{color:var(--bad)}
+  .hints{font-size:14px;margin-top:6px}
+  .hints p{margin:6px 0;padding:8px 10px;border-left:3px solid var(--line);background:var(--bg);border-radius:4px}
+  #prize{display:none;text-align:center;padding:26px 18px;margin-top:28px;border-radius:14px;background:linear-gradient(135deg,#0096A0,#2E9E5B);color:#fff}
+  #prize h2{margin:0 0 8px;font-size:26px}
+  #prize .big{font-size:22px;font-weight:bold;margin:10px 0 16px}
+  #prize button{background:#fff;color:#0b5f66}
+  .legend{font-size:13px;margin-top:28px;color:var(--gray)}
+  .legend span{display:inline-flex;align-items:center;gap:6px;margin-right:14px}
+  .dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+</style>
+</head>
+<body>
+<main>
+  <h1>The Vault</h1>
+  <p class="sub">You scanned the pieces together. Nice work.</p>
+  <div class="bar"></div>
+  <p>Three locks stand between you and a prize. Each answer is hiding inside the presentation you just saw, on the skipped slides marked with a small colored puzzle piece. Split up and compare notes. Some locks are easier to crack as a team.</p>
+
+  <section class="lock" id="l1" style="--c:#2F80ED">
+    <h2><svg class="pc" viewBox="0 0 10 10"><use href="#piece" fill="#2F80ED"/></svg>Lock 1: The Blue Pieces</h2>
+    <div>One word. Eight letters.</div>
+    <div class="row"><input id="i1" autocomplete="off" placeholder="the word" aria-label="Lock 1 answer"><button data-lock="1">Try it</button></div>
+    <div class="msg" id="m1"></div>
+    <div class="hints" id="h1"></div>
+    <button class="ghost" data-hint="1">Need a hint?</button>
+  </section>
+
+  <section class="lock" id="l2" style="--c:#E9B949">
+    <h2><svg class="pc" viewBox="0 0 10 10"><use href="#piece" fill="#E9B949"/></svg>Lock 2: The Gold Piece</h2>
+    <div>One word. Five letters.</div>
+    <div class="row"><input id="i2" autocomplete="off" placeholder="the word" aria-label="Lock 2 answer"><button data-lock="2">Try it</button></div>
+    <div class="msg" id="m2"></div>
+    <div class="hints" id="h2"></div>
+    <button class="ghost" data-hint="2">Need a hint?</button>
+  </section>
+
+  <section class="lock" id="l3" style="--c:#2E9E5B">
+    <h2><svg class="pc" viewBox="0 0 10 10"><use href="#piece" fill="#2E9E5B"/></svg>Lock 3: The Green Piece</h2>
+    <div>A number. Ten digits.</div>
+    <div class="row"><input id="i3" autocomplete="off" inputmode="numeric" placeholder="digits only" aria-label="Lock 3 answer"><button data-lock="3">Try it</button></div>
+    <div class="msg" id="m3"></div>
+    <div class="hints" id="h3"></div>
+    <button class="ghost" data-hint="3">Need a hint?</button>
+  </section>
+
+  <section id="prize" aria-live="polite">
+    <h2>The vault is open!</h2>
+    <div class="big" id="prizeText"></div>
+    <button id="copy">Copy message</button>
+  </section>
+
+  <div class="legend">
+    <strong>Piece colors:</strong><br>
+    <span><i class="dot" style="background:#D1453B"></i>Red: the QR code you already assembled</span>
+    <span><i class="dot" style="background:#2F80ED"></i>Blue: Lock 1</span>
+    <span><i class="dot" style="background:#E9B949"></i>Gold: Lock 2</span>
+    <span><i class="dot" style="background:#2E9E5B"></i>Green: Lock 3</span>
+  </div>
+</main>
+
+<svg width="0" height="0" style="position:absolute"><defs>
+  <path id="piece" d="M2 2h2.6a1.1 1.1 0 1 1 2.2 0H9v2.6a1.1 1.1 0 1 1 0 2.2V9H6.8a1.1 1.1 0 1 0-2.2 0H2V6.8a1.1 1.1 0 1 0 0-2.2z"/>
+</defs></svg>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const V = window.VAULT, enc = new TextEncoder();
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  const norm = {1: s => s.toLowerCase().replace(/[^a-z]/g, ""), 2: s => s.toLowerCase().replace(/[^a-z]/g, ""), 3: s => s.replace(/\D/g, "")};
+  const salt = b64(V.salt);
+  const HINTS = {
+    1: ["Look for slides with a blue puzzle piece in the top-right corner. Each has one word in bold inside a sentence.",
+        "Read the bold words in slide order. Take the first letter of each.",
+        "The word describes what your money does when you leave it alone. It's the theme of the first real slide."],
+    2: ["Only one slide has a gold piece. Look at its footer.",
+        "Short marks and long marks. This is a very old way to send messages.",
+        "Dots and dashes: Morse code. The decoded word is a kind of fund this whole deck recommends."],
+    3: ["The slide with the green piece has three cards. Each card has one big number.",
+        "Write the three big numbers from top to bottom. Ignore the $, the % and the commas.",
+        "It's 3 + 3 + 4 digits, like a phone number. You may find it useful at the end."]
+  };
+  const shown = {1: 0, 2: 0, 3: 0}, solved = {};
+  const state = JSON.parse(localStorage.getItem("vault-solved") || "{}");
+
+  async function pbkdf2(text, saltBytes, iters) {
+    const k = await crypto.subtle.importKey("raw", enc.encode(text), "PBKDF2", false, ["deriveBits"]);
+    return crypto.subtle.deriveBits({name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations: iters}, k, 256);
+  }
+  const cat = (a, b) => { const o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
+
+  async function check(n) {
+    const raw = document.getElementById("i" + n).value, a = norm[n](raw), msg = document.getElementById("m" + n);
+    if (!a) { msg.textContent = ""; return; }
+    msg.className = "msg"; msg.textContent = "Checking...";
+    const h = hex(await pbkdf2(a, cat(salt, enc.encode(String(n))), V.iterLock));
+    if (h === V.verifiers[n]) {
+      solved[n] = a; state[n] = a; localStorage.setItem("vault-solved", JSON.stringify(state));
+      msg.className = "msg ok"; msg.textContent = "Unlocked!";
+      document.getElementById("l" + n).classList.add("done");
+      document.getElementById("i" + n).disabled = true;
+      tryOpen();
+    } else { msg.className = "msg no"; msg.textContent = "Not quite. Check the slides again."; }
+  }
+
+  async function tryOpen() {
+    if (!(solved[1] && solved[2] && solved[3])) return;
+    const key = await crypto.subtle.importKey("raw",
+      await pbkdf2([solved[1], solved[2], solved[3]].join("|"), cat(salt, enc.encode("master")), V.iterMaster),
+      "AES-GCM", false, ["decrypt"]);
+    try {
+      const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(V.iv)}, key, b64(V.ct));
+      const t = new TextDecoder().decode(pt);
+      document.getElementById("prizeText").textContent = t;
+      const p = document.getElementById("prize"); p.style.display = "block"; p.scrollIntoView({behavior: "smooth"});
+    } catch (e) { /* wrong combination; cannot happen when all three verify */ }
+  }
+
+  document.querySelectorAll("button[data-lock]").forEach(b => b.onclick = () => check(b.dataset.lock));
+  [1, 2, 3].forEach(n => document.getElementById("i" + n).addEventListener("keydown", e => { if (e.key === "Enter") check(n); }));
+  document.querySelectorAll("button[data-hint]").forEach(b => b.onclick = () => {
+    const n = +b.dataset.hint, box = document.getElementById("h" + n);
+    if (shown[n] < HINTS[n].length) {
+      const p = document.createElement("p"); p.textContent = "Hint " + (shown[n] + 1) + ": " + HINTS[n][shown[n]++]; box.appendChild(p);
+    }
+    if (shown[n] >= HINTS[n].length) b.disabled = true;
+  });
+  document.getElementById("copy").onclick = () => navigator.clipboard && navigator.clipboard.writeText(document.getElementById("prizeText").textContent);
+  // restore progress on this device
+  (async () => { for (const n of [1, 2, 3]) if (state[n]) { document.getElementById("i" + n).value = state[n]; await check(n); } })();
+})();
+</script>
+</body>
+</html>
